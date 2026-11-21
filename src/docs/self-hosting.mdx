@@ -1,0 +1,49 @@
+---
+title: Self-hosting
+description: Run your own copy locally or on Vercel.
+group: Reference
+order: 10
+---
+
+The whole service is one Hono app on the Node runtime. It has no database.
+
+## Run it locally
+
+```bash
+pnpm install
+cp .env.example .env
+pnpm dev
+```
+
+Open `http://localhost:3000`. Locally the rate limiter runs in memory, which is fine for one process.
+
+## Environment
+
+Variables are validated with Zod when the app starts. A bad value stops the boot with a message that names it.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `PORT` | `3000` | Local server port. |
+| `LOG_LEVEL` | `info` | Pino level. |
+| `PUBLIC_URL` | `http://localhost:3000` | Shown in the OpenAPI document and the docs. |
+| `UPSTASH_REDIS_REST_URL` | none | Required in production. |
+| `UPSTASH_REDIS_REST_TOKEN` | none | Required in production. |
+| `RATE_LIMIT_PER_MINUTE` | `60` | Per IP. |
+| `TRUST_PROXY` | `true` on Vercel, otherwise `false` | Read the client IP from `X-Forwarded-For`. |
+| `SENTRY_DSN` | none | Optional error tracking. |
+
+## Why Upstash is required in production
+
+Serverless instances do not share memory. An in-memory counter limits each warm instance separately, so a client that lands on ten instances gets ten times the limit. Production therefore refuses to start without Upstash Redis credentials.
+
+If Redis is unreachable at request time the limiter fails open: the request is served, and the error is logged and sent to Sentry. A color API is a worse thing to take down than to let a few extra requests through.
+
+<Callout type="warn">
+Set `TRUST_PROXY` to `true` only behind a proxy that overwrites `X-Forwarded-For`, as Vercel does. Anywhere else the header is attacker-controlled and anyone could dodge the limit by changing it.
+</Callout>
+
+## Deploy to Vercel
+
+1. Import the repository. The build command is `pnpm build:assets`, set in `vercel.json`.
+2. Add the Upstash variables and `PUBLIC_URL`.
+3. Deploy. Static files in `public/` are served by the CDN, and every other path rewrites to the function in `api/index.ts`.

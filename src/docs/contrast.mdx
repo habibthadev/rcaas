@@ -1,0 +1,42 @@
+---
+title: Contrast
+description: Generate accessible color pairs, or check one you already have.
+group: Endpoints
+order: 6
+---
+
+<Endpoint path="/v1/contrast" /> has three modes, chosen by what you send.
+
+| You send | You get |
+| --- | --- |
+| `fg` and `bg` | A check of that pair. `generated` is `none`. |
+| `fg` or `bg` | The other color, generated to meet the level. |
+| neither | A random pair that meets the level. |
+
+## Check a pair
+
+<Example url="/v1/contrast?fg=%23141414&bg=white" />
+
+## Find a text color for a background
+
+<Example url="/v1/contrast?bg=%23ff8800&level=AA&seed=button" />
+
+## Levels
+
+| `level` | Minimum ratio | Meaning |
+| --- | --- | --- |
+| `AA` | 4.5 | Body text. The default. |
+| `AAA` | 7 | Enhanced contrast. |
+| `AA-large` | 3 | Large or bold text only. |
+
+`minRatio` takes any value from 1 to 21 and overrides `level`.
+
+## What is reported
+
+`wcag.ratio` is the WCAG 2 contrast ratio. The four booleans say whether it clears AA and AAA for normal and large text.
+
+`apca.lc` is the APCA lightness contrast. Its sign tells you polarity: positive for dark text on a light background, negative for light on dark. As a rule of thumb, a magnitude of 60 is comfortable for body text.
+
+<Callout type="warn">
+Some colors cannot reach every ratio against anything except black or white. A mid-grey cannot reach AAA against any other color. When that happens the API returns the best black or white and the booleans report the truth.
+</Callout>

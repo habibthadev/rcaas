@@ -1,0 +1,36 @@
+---
+title: Palettes
+description: Harmony rules, monochrome ramps and random sets from any starting color.
+group: Endpoints
+order: 4
+---
+
+<Endpoint path="/v1/palette" /> builds a palette around an anchor color. Pass `base` to choose the anchor in any format, or leave it out for a random one.
+
+## Types
+
+| `type` | Size | What you get |
+| --- | --- | --- |
+| `random` | `count` | Independent random colors. With `base`, the first color is the base. |
+| `analogous` | `count` | Neighbors on the hue wheel, 28 degrees apart. |
+| `monochrome` | `count` | One hue from dark to light. |
+| `complementary` | 2 | The base and its opposite. |
+| `split-complementary` | 3 | The base and the two colors beside its opposite. |
+| `triadic` | 3 | Three hues, 120 degrees apart. |
+| `tetradic` | 4 | Four hues, 90 degrees apart. |
+
+Types with a fixed size ignore `count`.
+
+## Example
+
+<Example url="/v1/palette?type=triadic&base=%23ff8800&format=hex" />
+
+## Monochrome
+
+<Example url="/v1/palette?type=monochrome&count=5&base=oklch(0.7%200.15%20150)&format=hex" />
+
+Hue relationships are measured in OKLCH, so the colors look evenly spaced to people, not just to arithmetic. Chroma is reduced where a hue cannot reach it inside sRGB.
+
+## Parameters
+
+`type`, `count`, `base`, `format`, `seed`, `quip` and the hue, lightness and chroma filters from [Random colors](/docs/colors). The filters apply to the random anchor and to `random` palettes.

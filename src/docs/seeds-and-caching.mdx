@@ -1,0 +1,32 @@
+---
+title: Seeds and caching
+description: Repeatable results, and how responses are cached.
+group: Reference
+order: 8
+---
+
+## Seeds
+
+Every response from a random endpoint carries `meta.seed`. Send it back as `seed` and you get the same result, on any machine, any day.
+
+You can also invent your own seed. Any string from 1 to 128 characters works, and it is a good way to give every user or every record a stable color.
+
+```typescript
+const userColor = await fetch(`https://your-host/v1/color?seed=user-${user.id}`);
+```
+
+With the same seed, `/v1/colors` starts with the color `/v1/color` returns. Raising `count` adds colors to the end, it does not reshuffle the ones you had.
+
+<Callout type="warn">
+Seeds are for repeatability, not secrecy. The generator is a small fast PRNG. Do not use it to make tokens or anything that has to be unguessable.
+</Callout>
+
+## Caching
+
+| Request | `Cache-Control` |
+| --- | --- |
+| Random, no seed | `no-store` |
+| Seeded | `public, max-age=3600, s-maxage=86400` |
+| `/v1/convert`, `/v1/names` | `public, max-age=3600, s-maxage=86400` |
+
+A seeded response can never change, so a CDN or browser can keep it. A random one must not be kept, or two people would get the same color. Seeded and conversion requests do count against your rate limit when they reach the origin, but a cache hit does not.

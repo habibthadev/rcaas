@@ -1,0 +1,265 @@
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('/fonts/source-sans-3.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Ink and paper */
+  --paper: #ffffff;
+  --tile: #f4f4f4;
+  --tile-strong: #ebebeb;
+  --ink: #000000;
+  --ink-2: #575757;
+  --ink-3: #6b6b6b;
+  --line: #e5e5e5;
+
+  /* No accent. The page is black on white, so the only color you see is what the API returned. */
+  --ring: rgba(0, 0, 0, 0.12);
+
+  /* One quiet blue: focus, links and "you are here". Never a fill, never a button. */
+  --blue: #1d4fd8;
+  --blue-tint: #e6ecff;
+  --blue-ring: rgba(29, 79, 216, 0.28);
+
+  /* Syntax colors. Keep in sync with src/web/shiki-theme.ts (a test enforces it). */
+  --syn-key: #404040;
+  --syn-str: #a3400a;
+  --syn-num: #6d28d9;
+  --syn-lit: #0b5cad;
+  --syn-punct: #6b6b6b;
+  --syn-comment: #6b6b6b;
+
+  --scroll-thumb: #c8c8c8;
+  --danger: #b3261e;
+  --danger-tint: #fde8e6;
+
+  --font-display: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Code uses the system monospace: no webfont to download, and it matches the reader's editor. */
+  --font-mono:
+    ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+
+  --container: 1120px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --header-h: 64px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 24px);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--blue-tint);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+.icon {
+  flex: none;
+}
+
+/* The only hiding rule for entrance motion. boot.js owns html[data-motion]: pending, playing, done. */
+:is([data-motion='pending'], [data-motion='playing']) [data-reveal] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:is([data-motion='pending'], [data-motion='playing']) [data-line] {
+  transform: translateY(112%);
+}
+
+/* Grid items default to min-width:auto, so one long code line can stretch a single-column grid past the
+   viewport. Every mobile (single column) grid gets an explicit shrinkable track; media queries override. */
+.build,
+.build__mosaic,
+.build__code,
+.demo,
+.op,
+.op__body,
+.op__right,
+.panel,
+.ref,
+.ref__main,
+.docs,
+.bento,
+.tile,
+.features {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Scrollbars: a slim pill that darkens on hover. Chromium and Safari use the pseudo-elements,
+   Firefox gets the standard properties, so nobody sees the system default. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: var(--r-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--ink);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
+
+/* A wrapper that lets a copy button sit on a scrolling block without scrolling away with it. */
+.copyable {
+  position: relative;
+  min-width: 0;
+}

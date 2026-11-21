@@ -1,0 +1,49 @@
+---
+title: Random colors
+description: One color or a hundred, filtered by hue, lightness and chroma.
+group: Endpoints
+order: 3
+---
+
+<Endpoint path="/v1/color" /> returns one color. <Endpoint path="/v1/colors" /> returns up to 100.
+
+## How the randomness works
+
+Colors are sampled in OKLCH and mapped into sRGB. Sampling in raw RGB gives a lot of muddy browns and greys. Sampling in OKLCH spreads results evenly across hues and keeps lightness and chroma where you can see them.
+
+By default lightness stays between 0.25 and 0.93, so you do not get near-black or near-white, and chroma leans vivid.
+
+## Parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `format` | `hex` | Output format. See [Formats](/docs/formats). |
+| `count` | `5` | `/v1/colors` only. 1 to 100. |
+| `alpha` | `1` | 0 to 1, or `random`. |
+| `seed` | random | Makes the result repeatable. |
+| `quip` | `false` | Adds a one-line opinion about the color. |
+| `hueMin`, `hueMax` | 0, 360 | OKLCH hue in degrees. |
+| `lightnessMin`, `lightnessMax` | 0.25, 0.93 | OKLCH lightness, 0 to 1. |
+| `chromaMin`, `chromaMax` | 0.02, 0.4 | OKLCH chroma, 0 to 0.4. |
+
+## Filtering
+
+Only blues, please:
+
+<Example url="/v1/colors?count=3&hueMin=230&hueMax=270&format=oklch&seed=blues" />
+
+A hue range can wrap. `hueMin=340&hueMax=20` means reds and magentas.
+
+<Example url="/v1/color?hueMin=340&hueMax=20&format=hsl&seed=warm" />
+
+If you set one side of lightness or chroma, the other side opens to the full range instead of keeping the default band. Ask for `lightnessMin=0.8` and you get 0.8 to 1.
+
+<Callout type="warn">
+Chroma is capped by what sRGB can show. At very high or very low lightness the cap is small, so `chromaMin=0.3` combined with `lightnessMin=0.95` gives the most chromatic color that exists there, not an error.
+</Callout>
+
+## Opinions
+
+`quip=true` adds a line about the color. The same color always gets the same line.
+
+<Example url="/v1/color?quip=true&seed=hello" />

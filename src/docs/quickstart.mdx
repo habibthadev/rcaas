@@ -1,0 +1,55 @@
+---
+title: Quickstart
+description: Get your first random color in one request. No signup, no key.
+group: Start
+order: 1
+---
+
+Random Color as a Service returns colors over plain HTTP. There is nothing to sign up for and nothing to install. Send a `GET`, get JSON.
+
+## Your first color
+
+<Example url="/v1/color?format=oklch&seed=hello" />
+
+`value` is the color in the format you asked for. `hex` is always there. `name` is the closest entry from a list of about 32,000 color names. `meta.seed` is the seed that produced the result.
+
+Without `seed`, every request is different. Here it is from your terminal:
+
+```bash
+curl "https://your-host/v1/color?format=oklch"
+```
+
+## Pick a format
+
+Pass `format` with any of `hex`, `rgb`, `rgba`, `hsl`, `hsla`, `hwb`, `hsv`, `lab`, `lch`, `oklab`, `oklch`, `cmyk` or `name`. Pass `all` to get every format and the raw channel numbers in one response. See [Formats](/docs/formats).
+
+## Get it again
+
+Every response includes the seed it used. Send that seed back and you get the same color on any machine, any day.
+
+```bash
+curl "https://your-host/v1/color?seed=hello"
+```
+
+More in [Seeds and caching](/docs/seeds-and-caching).
+
+## Call it from a browser
+
+CORS is open on every `/v1` endpoint, so a plain `fetch` works from any origin.
+
+```typescript
+const res = await fetch('https://your-host/v1/color?format=hex');
+const { data } = await res.json();
+document.body.style.background = data.hex;
+```
+
+<Callout>
+Rate limits apply per IP and every response tells you where you stand. See [Errors and limits](/docs/errors-and-limits).
+</Callout>
+
+## Where next
+
+- [Formats](/docs/formats) lists everything the API can speak and everything it can read.
+- [Random colors](/docs/colors) covers filters by hue, lightness and chroma.
+- [Palettes](/docs/palettes), [Gradients](/docs/gradients) and [Contrast](/docs/contrast) cover the rest of the endpoints.
+- The [API reference](/reference) lets you send real requests from the page.

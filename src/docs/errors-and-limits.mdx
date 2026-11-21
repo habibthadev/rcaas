@@ -1,0 +1,48 @@
+---
+title: Errors and limits
+description: The error shape, every code, and how rate limiting works.
+group: Reference
+order: 9
+---
+
+## Errors
+
+Every failure has the same shape, and every response has an `X-Request-Id` header that matches `requestId` in the body. Quote it if you need help.
+
+<Example url="/v1/color?format=banana&hueMin=900" status="400" />
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 400 | `invalid_query` | A parameter is missing, out of range or not one of the allowed values. `details` lists each one. |
+| 400 | `invalid_color` | A color parameter could not be parsed. |
+| 404 | `not_found` | No such endpoint. |
+| 429 | `rate_limited` | Too many requests. |
+| 500 | `internal_error` | Our fault. It is logged and reported. |
+
+## Rate limits
+
+Limits are per IP address, over a sliding one-minute window. The default is 60 requests a minute.
+
+Every response under `/v1` carries these headers:
+
+| Header | Meaning |
+| --- | --- |
+| `RateLimit-Limit` | Requests allowed per window. |
+| `RateLimit-Remaining` | Requests left in this window. |
+| `RateLimit-Reset` | Seconds until the window frees up. |
+| `Retry-After` | On `429` only. Seconds to wait. |
+
+```typescript
+async function color(): Promise<string> {
+  const res = await fetch('https://your-host/v1/color');
+  if (res.status === 429) {
+    const wait = Number(res.headers.get('retry-after') ?? 1);
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    return color();
+  }
+  const { data } = await res.json();
+  return data.hex;
+}
+```
+
+Need a lot of colors? Ask for them in one call. `/v1/colors?count=100` is one request.

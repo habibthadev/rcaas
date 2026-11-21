@@ -1,0 +1,33 @@
+---
+title: Gradients
+description: Linear, radial and conic gradients as ready-to-paste CSS.
+group: Endpoints
+order: 5
+---
+
+<Endpoint path="/v1/gradient" /> returns a gradient as CSS and as stops.
+
+<Example url="/v1/gradient?type=linear&stops=3&angle=135&seed=sunrise" />
+
+## Use the CSS directly
+
+```css
+.hero {
+  background: linear-gradient(135deg, #1c9b6d 0%, #3fb1e0 50%, #7a6cf0 100%);
+  background: linear-gradient(in oklch 135deg, #1c9b6d 0%, #3fb1e0 50%, #7a6cf0 100%);
+}
+```
+
+`css` interpolates in OKLCH, which keeps midpoints bright instead of letting them go grey. `cssFallback` is the same gradient in default sRGB interpolation. Put the fallback first and the OKLCH one second: browsers that do not understand `in oklch` drop the second declaration.
+
+## Parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `type` | `linear` | `linear`, `radial` or `conic`. |
+| `stops` | `3` | 2 to 6. Spaced evenly. |
+| `angle` | `135` | Degrees. Direction for linear, start angle for conic, ignored by radial. |
+| `format` | `hex` | Format of each stop's `value`. The CSS always uses hex. |
+| `seed` | random | Makes the gradient repeatable. |
+
+The hue, lightness and chroma filters from [Random colors](/docs/colors) shape the starting color.

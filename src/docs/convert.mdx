@@ -1,0 +1,30 @@
+---
+title: Convert and name
+description: Turn any color into any format, and find its nearest names.
+group: Endpoints
+order: 7
+---
+
+## Convert
+
+<Endpoint path="/v1/convert" /> takes any color in any supported format and returns it in the one you ask for. `format` defaults to `all`.
+
+<Example url="/v1/convert?color=darkorange&format=oklch" />
+
+Input is parsed liberally: `f80`, `#F80`, `rgb(255 136 0)`, `oklch(0.7 0.15 150)`, `darkorange` and `Casa del Mar` all work. The full list is in [Formats](/docs/formats).
+
+When the color is exactly a CSS named color, `cssName` is set.
+
+## Name
+
+<Endpoint path="/v1/names" /> returns the nearest entries from a list of about 32,000 names, ranked by distance in OKLab.
+
+<Example url="/v1/names?color=%23ff8800&limit=3" />
+
+`distance` is the OKLab distance times 100. Below about 2 the two colors are hard to tell apart. `exact` is true when the hex matches the listed name exactly.
+
+## Errors
+
+A value that is not a color returns `400` with code `invalid_color`.
+
+<Example url="/v1/convert?color=banana-ish" status="400" />
