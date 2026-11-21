@@ -1,0 +1,5 @@
+node_modules
+public/assets
+src/generated
+pnpm-lock.yaml
+*.mdx
