@@ -49,6 +49,35 @@ export function registerPages(app: OpenAPIHono<AppEnv>, spec: unknown): void {
     return c.body(body);
   };
 
+  // These bodies depend only on data fixed at registration time (operations, DOCS, base),
+  // so build them once instead of on every request.
+  const llmsTxt = [
+    '# Random Color as a Service',
+    '',
+    '> Random colors over HTTP. GET requests, JSON responses, no key, no signup. Every response includes the seed that produced it, so any result can be replayed.',
+    '',
+    `Base URL: ${base}`,
+    `OpenAPI 3.1: ${base}/openapi.json`,
+    '',
+    '## Endpoints',
+    ...operations.map((o) => `- \`GET ${o.path}\`: ${o.summary}`),
+    '',
+    '## Docs',
+    ...DOCS.map((p) => `- [${p.title}](${base}/docs/${p.slug}.md): ${p.description}`),
+    '',
+    '## Optional',
+    `- [Everything in one file](${base}/llms-full.txt)`,
+    `- [API reference](${base}/reference)`,
+    '',
+  ].join('\n');
+  const llmsFullTxt = withHost(DOCS.map((p) => p.markdown).join('\n---\n\n'));
+  const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`;
+  const sitemapXml = (() => {
+    const paths = ['/', '/reference', ...DOCS.map((p) => `/docs/${p.slug}`)];
+    const urls = paths.map((p) => `  <url><loc>${base}${p}</loc></url>`).join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  })();
+
   app.get('/docs/:slug', (c) => {
     const param = c.req.param('slug');
     const wantsMarkdown =
@@ -65,51 +94,13 @@ export function registerPages(app: OpenAPIHono<AppEnv>, spec: unknown): void {
   });
 
   // For agents: an index that says what exists, and the whole manual in one fetch.
-  app.get('/llms.txt', (c) => {
-    const endpoints = operations.map((o) => `- \`GET ${o.path}\`: ${o.summary}`);
-    const docs = DOCS.map((p) => `- [${p.title}](${base}/docs/${p.slug}.md): ${p.description}`);
-    return text(
-      c,
-      [
-        '# Random Color as a Service',
-        '',
-        '> Random colors over HTTP. GET requests, JSON responses, no key, no signup. Every response includes the seed that produced it, so any result can be replayed.',
-        '',
-        `Base URL: ${base}`,
-        `OpenAPI 3.1: ${base}/openapi.json`,
-        '',
-        '## Endpoints',
-        ...endpoints,
-        '',
-        '## Docs',
-        ...docs,
-        '',
-        '## Optional',
-        `- [Everything in one file](${base}/llms-full.txt)`,
-        `- [API reference](${base}/reference)`,
-        '',
-      ].join('\n'),
-      'text/plain',
-    );
-  });
+  app.get('/llms.txt', (c) => text(c, llmsTxt, 'text/plain'));
 
-  app.get('/llms-full.txt', (c) =>
-    text(c, withHost(DOCS.map((p) => p.markdown).join('\n---\n\n')), 'text/plain'),
-  );
+  app.get('/llms-full.txt', (c) => text(c, llmsFullTxt, 'text/plain'));
 
-  app.get('/robots.txt', (c) =>
-    text(c, `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`, 'text/plain'),
-  );
+  app.get('/robots.txt', (c) => text(c, robotsTxt, 'text/plain'));
 
-  app.get('/sitemap.xml', (c) => {
-    const paths = ['/', '/reference', ...DOCS.map((p) => `/docs/${p.slug}`)];
-    const urls = paths.map((p) => `  <url><loc>${base}${p}</loc></url>`).join('\n');
-    return text(
-      c,
-      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
-      'application/xml',
-    );
-  });
+  app.get('/sitemap.xml', (c) => text(c, sitemapXml, 'application/xml'));
 
   app.get('/reference', async (c) =>
     html(c, ReferencePage({ operations, examples: await loadExamples(), publicUrl })),
