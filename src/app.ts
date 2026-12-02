@@ -1,4 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { AppError, errorBody } from './errors.js';
@@ -21,8 +22,11 @@ export function createApp(deps: AppDeps = {}): OpenAPIHono<AppEnv> {
 
   const app = new OpenAPIHono<AppEnv>();
 
-  // Order matters: context first so everything is traceable, then headers, CORS, and the limiter
-  // before any route code runs. Validation lives on the routes, after the limiter.
+  // Order matters: compression first so it wraps every response below, then context so
+  // everything is traceable, then headers, CORS, and the limiter before any route code runs.
+  // Validation lives on the routes, after the limiter. (Hono runs middleware in registration
+  // order, so a route registered before compress() would never be compressed.)
+  app.use(compress());
   app.use('*', requestContext);
   app.use(
     '*',

@@ -1,6 +1,5 @@
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
-import { compress } from 'hono/compress';
 import { createApp } from './app.js';
 import { getEnv } from './env.js';
 import { getLogger } from './logger.js';
@@ -11,7 +10,7 @@ const log = getLogger();
 const app = createApp();
 
 // Static assets. On Vercel the CDN serves /public before the function ever runs.
-app.use(compress());
+// Compression is registered inside createApp() so it also wraps these responses.
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 // Built files carry a content hash in their name, so they never change under the same URL.
 app.use(
