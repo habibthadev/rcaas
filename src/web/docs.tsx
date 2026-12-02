@@ -1,8 +1,14 @@
 import { raw } from 'hono/html';
-import type { DocPage } from '../generated/docs.js';
+import { DOCS, type DocPage } from '../generated/docs.js';
 import { Icon, Layout } from './layout.js';
 
 const GROUP_ORDER = ['Start', 'Endpoints', 'Reference'];
+
+/** The docs never change after startup, so group them once instead of on every render. */
+const NAV_GROUPS = GROUP_ORDER.map((name) => ({
+  name,
+  pages: DOCS.filter((p) => p.group === name),
+}));
 
 /**
  * Host-substituted page HTML, keyed by slug + base. The pages carry a
@@ -22,11 +28,7 @@ function substitutedHtml(page: DocPage, publicUrl: string): string {
   return hit;
 }
 
-export function DocsNav(props: { pages: readonly DocPage[]; current: string }) {
-  const groups = GROUP_ORDER.map((name) => ({
-    name,
-    pages: props.pages.filter((p) => p.group === name),
-  }));
+export function DocsNav(props: { current: string }) {
   return (
     <details class="docs__menu" id="docs-menu">
       <summary>
@@ -34,7 +36,7 @@ export function DocsNav(props: { pages: readonly DocPage[]; current: string }) {
         <Icon name="keyboard_arrow_down" size={22} />
       </summary>
       <div>
-        {groups.map((g) => (
+        {NAV_GROUPS.map((g) => (
           <div class="nav-group">
             <h2>{g.name}</h2>
             {g.pages.map((p) => (
@@ -82,7 +84,7 @@ export function DocsPageView(props: {
     >
       <div class={`container docs${toc.length > 1 ? ' docs--toc' : ''}`}>
         <aside class="docs__nav" aria-label="Documentation">
-          <DocsNav pages={pages} current={page.slug} />
+          <DocsNav current={page.slug} />
         </aside>
         <article class="docs__main">
           <div class="prose">
