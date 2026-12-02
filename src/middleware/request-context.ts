@@ -19,7 +19,7 @@ export const requestContext = createMiddleware<AppEnv>(async (c, next) => {
   log.info(
     {
       method: c.req.method,
-      path: new URL(c.req.url).pathname,
+      path: c.req.path,
       status: c.res.status,
       ms: Math.round(performance.now() - start),
     },

@@ -95,7 +95,7 @@ export function createApp(deps: AppDeps = {}): OpenAPIHono<AppEnv> {
   registerPages(app, app.getOpenAPI31Document(docConfig));
 
   app.notFound(async (c) => {
-    const path = new URL(c.req.url).pathname;
+    const path = c.req.path;
     if (path.startsWith('/v1/') || path === '/openapi.json') {
       return c.json(
         errorBody('not_found', 'No such endpoint. Try /v1/color.', c.get('requestId')),
@@ -111,7 +111,7 @@ export function createApp(deps: AppDeps = {}): OpenAPIHono<AppEnv> {
       return c.json(errorBody(error.code, error.message, requestId, error.details), error.status);
     }
     c.get('log').error({ err: error }, 'unhandled error');
-    captureError(error, { requestId, method: c.req.method, path: new URL(c.req.url).pathname });
+    captureError(error, { requestId, method: c.req.method, path: c.req.path });
     return c.json(
       errorBody(
         'internal_error',

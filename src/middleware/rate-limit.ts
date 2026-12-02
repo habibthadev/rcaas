@@ -163,7 +163,7 @@ export function rateLimit(limiter: Limiter, trustProxy: boolean) {
         captureError(error, {
           requestId: c.get('requestId'),
           method: c.req.method,
-          path: new URL(c.req.url).pathname,
+          path: c.req.path,
         });
       }
       await next();
