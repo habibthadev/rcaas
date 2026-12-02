@@ -103,12 +103,14 @@ export function buildPalette(
   constraints: Constraints = DEFAULT_CONSTRAINTS,
 ): Srgb8[] {
   const wrap = (h: number): number => ((h % 360) + 360) % 360;
-  const shade = (l: number, h: number, c: number): Srgb8 =>
-    srgb8FromOklch({
-      l: clamp(l, 0.12, 0.97),
-      c: Math.min(c, maxChroma(clamp(l, 0.12, 0.97), h)),
+  const shade = (l: number, h: number, c: number): Srgb8 => {
+    const lightness = clamp(l, 0.12, 0.97);
+    return srgb8FromOklch({
+      l: lightness,
+      c: Math.min(c, maxChroma(lightness, h)),
       h,
     });
+  };
 
   switch (type) {
     case 'random':
