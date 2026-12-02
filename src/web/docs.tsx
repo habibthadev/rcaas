@@ -4,6 +4,24 @@ import { Icon, Layout } from './layout.js';
 
 const GROUP_ORDER = ['Start', 'Endpoints', 'Reference'];
 
+/**
+ * Host-substituted page HTML, keyed by slug + base. The pages carry a
+ * https://your-host placeholder and run up to ~30KB, so the substitution is
+ * worth doing once per process instead of on every request.
+ */
+const htmlCache = new Map<string, string>();
+
+function substitutedHtml(page: DocPage, publicUrl: string): string {
+  const base = publicUrl.replace(/\/$/, '');
+  const key = `${base}|${page.slug}`;
+  let hit = htmlCache.get(key);
+  if (hit === undefined) {
+    hit = page.html.replaceAll('https://your-host', base);
+    htmlCache.set(key, hit);
+  }
+  return hit;
+}
+
 export function DocsNav(props: { pages: readonly DocPage[]; current: string }) {
   const groups = GROUP_ORDER.map((name) => ({
     name,
@@ -50,7 +68,7 @@ export function DocsPageView(props: {
   const i = pages.findIndex((p) => p.slug === page.slug);
   const prev = pages[i - 1];
   const next = pages[i + 1];
-  const html = page.html.replaceAll('https://your-host', props.publicUrl.replace(/\/$/, ''));
+  const html = substitutedHtml(page, props.publicUrl);
   const toc = page.headings.filter((h) => h.level === 2 || h.level === 3);
 
   return (
