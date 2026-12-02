@@ -1,7 +1,6 @@
 import {
   channelsOf,
   cssString,
-  CSS_FORMATS,
   toHex,
   toOklch3,
   type Channels,
@@ -35,17 +34,30 @@ export interface PayloadOptions {
 }
 
 export function buildPayload(color: Srgb8, options: PayloadOptions): ColorPayload {
-  const channels = channelsOf(color);
   const name = nearestNames(color, 1)[0];
   if (!name) throw new Error('color name index is empty');
 
-  const strings = Object.fromEntries(CSS_FORMATS.map((f) => [f, cssString(color, channels, f)]));
-  const css = (f: CssFormat): string => strings[f] ?? cssString(color, channels, f);
+  const hex = toHex(color);
+
+  // Everything below is lazy: a single-format request needs exactly one format
+  // string, hex/name requests need no channel math at all (seven color-space
+  // conversions), and only format=all pays for every format plus channels.
+  let channels: Channels | undefined;
+  const strings = new Map<CssFormat, string>();
+  const css = (f: CssFormat): string => {
+    const hit = strings.get(f);
+    if (hit !== undefined) return hit;
+    // cssString's hex branch is just toHex(s); skip the channel conversion.
+    const value = f === 'hex' ? hex : cssString(color, (channels ??= channelsOf(color)), f);
+    strings.set(f, value);
+    return value;
+  };
+
   const requested: Format = options.format === 'all' ? 'hex' : options.format;
   const value = requested === 'name' ? name.name : css(requested);
 
   return {
-    hex: toHex(color),
+    hex,
     value,
     format: requested,
     alpha: color.a,
@@ -68,9 +80,9 @@ export function buildPayload(color: Srgb8, options: PayloadOptions): ColorPayloa
             cmyk: css('cmyk'),
             name: name.name,
           },
-          channels,
+          channels: (channels ??= channelsOf(color)),
         }
       : {}),
-    ...(options.quip ? { quip: quipFor(toOklch3(color), toHex(color)) } : {}),
+    ...(options.quip ? { quip: quipFor(toOklch3(color), hex) } : {}),
   };
 }
