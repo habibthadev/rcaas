@@ -1,11 +1,16 @@
 /** Tiny JSON pretty-printer that emits highlighted HTML. Shared by the server and the browser bundle. */
 
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+};
+
 export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+  // One pass over the string instead of four full scans; each char is replaced
+  // once, so '&' is never double-escaped.
+  return text.replace(/[&<>"]/g, (ch) => HTML_ESCAPES[ch] ?? ch);
 }
 
 const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
