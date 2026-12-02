@@ -57,7 +57,8 @@ export function asset(name: string): string {
 }
 
 export function Layout(props: LayoutProps) {
-  const url = `${props.publicUrl.replace(/\/$/, '')}${props.path}`;
+  const base = props.publicUrl.replace(/\/$/, '');
+  const url = `${base}${props.path}`;
   const fullTitle =
     props.path === '/' ? `${SITE}: random colors over HTTP` : `${props.title} | ${SITE}`;
   return (
@@ -80,7 +81,7 @@ export function Layout(props: LayoutProps) {
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={props.description} />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content={`${props.publicUrl.replace(/\/$/, '')}/og.png`} />
+        <meta property="og:image" content={`${base}/og.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta
