@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { handle } from '@hono/vercel';
 import { createApp } from '../src/app.js';
 
