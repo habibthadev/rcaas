@@ -5,4 +5,5 @@ dist
 public/assets
 public/fonts
 src/generated
+api/index.js
 coverage

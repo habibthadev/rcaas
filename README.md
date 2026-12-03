@@ -61,7 +61,7 @@ The limiter fails open if Redis is unreachable (logged and sent to Sentry). That
 
 ## Deploy to Vercel
 
-`api/index.ts` exports the app through `@hono/vercel`, `vercel.json` rewrites all paths to it, and `public/` is served statically. Run `pnpm build:assets` as the build command and set the environment variables above.
+`src/vercel.ts` is the Vercel entry: `pnpm build:vercel` bundles it and every `.ts`/`.tsx` module behind it into a single `api/index.js` that exports the app through `@hono/vercel` (Vercel's own file tracer can't follow `.js` imports that resolve to `.tsx` files). `vercel.json` rewrites all paths to it, and `public/` is served statically. The build command runs `build:assets` then `build:vercel`; set the environment variables above.
 
 ## Production checklist
 

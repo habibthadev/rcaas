@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "pnpm build:assets && tsx watch src/server.ts",
     "build:assets": "tsx scripts/build-assets.ts",
-    "build": "pnpm build:assets && tsc --noEmit",
+    "build:vercel": "esbuild src/vercel.ts --bundle --platform=node --format=esm --packages=external --outfile=api/index.js",
+    "build": "pnpm build:assets && pnpm build:vercel && tsc --noEmit",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

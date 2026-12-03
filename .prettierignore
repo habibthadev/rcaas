@@ -1,5 +1,6 @@
 node_modules
 public/assets
 src/generated
+api/index.js
 pnpm-lock.yaml
 *.mdx

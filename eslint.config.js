@@ -2,7 +2,9 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules', 'public/assets', 'src/generated', 'dist', '.vercel'] },
+  {
+    ignores: ['node_modules', 'public/assets', 'src/generated', 'api/index.js', 'dist', '.vercel'],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {

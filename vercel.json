@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "pnpm build:assets",
+  "buildCommand": "pnpm build:assets && pnpm build:vercel",
   "outputDirectory": "public",
   "headers": [
     {
