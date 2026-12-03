@@ -63,6 +63,8 @@ The limiter fails open if Redis is unreachable (logged and sent to Sentry). That
 
 `src/vercel.ts` is the Vercel entry: `pnpm build:vercel` bundles it and every `.ts`/`.tsx` module behind it into a single `api/index.js` that exports the app through `@hono/vercel` (Vercel's own file tracer can't follow `.js` imports that resolve to `.tsx` files). `vercel.json` rewrites all paths to it, and `public/` is served statically. The build command runs `build:assets` then `build:vercel`; set the environment variables above.
 
+`api/index.js` is committed, not just generated: a gitignored bundle was never picked up by Vercel's function detection and every route served 404. The pre-commit hook regenerates it whenever `src/` changes.
+
 ## Production checklist
 
 1. Set `PUBLIC_URL` to the real origin (canonical URLs, OpenAPI servers, social image and sitemap all use it).

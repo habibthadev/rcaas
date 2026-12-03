@@ -46,4 +46,4 @@ Set `TRUST_PROXY` to `true` only behind a proxy that overwrites `X-Forwarded-For
 
 1. Import the repository. The build command is `pnpm build:assets && pnpm build:vercel`, set in `vercel.json`.
 2. Add the Upstash variables and `PUBLIC_URL`.
-3. Deploy. Static files in `public/` are served by the CDN, and every other path rewrites to the function built from `src/vercel.ts` into `api/index.js`.
+3. Deploy. Static files in `public/` are served by the CDN, and every other path rewrites to the function built from `src/vercel.ts` into `api/index.js`, which is committed so Vercel detects it.
